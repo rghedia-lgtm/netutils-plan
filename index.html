@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NetUtils Outreach Plan — Kendra</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f4f0; color: #1a1a1a; font-size: 14px; }
+.page { max-width: 980px; margin: 0 auto; padding: 28px 24px 90px; }
+
+/* TOP BAR */
+.top-bar { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 20px; }
+.top-bar h1 { font-size: 21px; font-weight: 700; color: #0f1117; }
+.top-bar p { font-size: 12px; color: #999; margin-top: 3px; }
+.edit-btn { font-size: 12px; font-weight: 600; padding: 7px 18px; border-radius: 8px; border: 1.5px solid #d0cfc8; background: #fff; cursor: pointer; color: #444; white-space: nowrap; margin-top: 4px; transition: all .15s; }
+.edit-btn:hover { background: #f0efe8; }
+.edit-btn.active { background: #0f1117; color: #fff; border-color: #0f1117; }
+
+/* TABS */
+.tab-bar { display: flex; gap: 0; border-bottom: 2px solid #e8e7e0; margin-bottom: 24px; }
+.tab { padding: 10px 22px; font-size: 13px; font-weight: 600; color: #999; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; white-space: nowrap; transition: all .15s; }
+.tab:hover { color: #444; }
+.tab.active { color: #0f1117; border-bottom-color: #0f1117; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* CARDS */
+.card { background: #fff; border-radius: 12px; border: 1px solid #e8e7e0; overflow: hidden; margin-bottom: 14px; }
+.card-head { padding: 13px 18px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid #f0efe8; }
+.card-title { font-size: 14px; font-weight: 700; }
+.badge { font-size: 10px; font-weight: 700; padding: 3px 10px; border-radius: 20px; }
+
+/* SEGMENT LAYOUT */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; }
+.seg-col { padding: 16px 18px; }
+.seg-col + .seg-col { border-left: 1px solid #f0efe8; }
+.col-label { font-size: 10px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: #bbb; margin-bottom: 12px; }
+.filter-grp { margin-bottom: 14px; }
+.filter-grp:last-child { margin-bottom: 0; }
+.filter-label { font-size: 11px; font-weight: 600; color: #888; margin-bottom: 6px; }
+
+/* PILLS */
+.pill-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; min-height: 28px; }
+.pill { font-size: 11px; padding: 4px 10px; border-radius: 20px; border: 1px solid; font-weight: 500; line-height: 1.4; cursor: default; }
+.ind { background:#f0f6fd; border-color:#c8dff5; color:#1560a8; }
+.kw  { background:#f3f0fe; border-color:#d5d0f5; color:#4f45b0; }
+.job { background:#fff5e6; border-color:#f5d99a; color:#7f4c0a; }
+.geo { background:#eaf5f0; border-color:#b8e0d0; color:#0e6a52; }
+.hc  { background:#fef8e6; border-color:#f5e6a0; color:#6b5200; }
+.sn  { background:#fdf0f0; border-color:#f5c8c8; color:#a32d2d; }
+.fn  { background:#f5fdf0; border-color:#c0e8a8; color:#2d6a0e; }
+.add-pill { display: none; font-size: 11px; color: #bbb; background: none; border: 1px dashed #ccc; border-radius: 20px; padding: 3px 10px; cursor: pointer; font-weight: 500; }
+.add-pill:hover { color: #555; border-color: #888; }
+
+/* WEEK CARDS */
+.week-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.week-head { padding: 12px 16px; }
+.wlabel { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; margin-bottom: 3px; }
+.wtitle { font-size: 14px; font-weight: 700; color: #0f1117; }
+.tasks { border-top: 1px solid #f0efe8; }
+.task { display: flex; gap: 10px; align-items: flex-start; padding: 10px 16px; border-bottom: 1px solid #f5f4f0; }
+.task:last-child { border-bottom: none; }
+.tdot { width: 7px; height: 7px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+.tbody { flex: 1; min-width: 0; }
+.tmain { font-size: 13px; font-weight: 600; color: #1a1a1a; line-height: 1.4; }
+.tsub  { font-size: 11px; color: #999; margin-top: 2px; line-height: 1.4; }
+.owner { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; white-space: nowrap; flex-shrink: 0; margin-top: 2px; }
+.del-t { display: none; background: #fee; border: none; color: #c0392b; border-radius: 50%; width: 18px; height: 18px; font-size: 13px; cursor: pointer; flex-shrink: 0; margin-top: 2px; align-items: center; justify-content: center; }
+.add-t-row { display: none; padding: 7px 16px; border-top: 1px dashed #e8e7e0; }
+.add-t-row button { font-size: 12px; color: #bbb; background: none; border: none; cursor: pointer; font-weight: 500; }
+.add-t-row button:hover { color: #555; }
+.w1 .week-head{background:#EBF3FC;} .w1 .wlabel{color:#1560a8;} .w1 .tdot{background:#3585d4;} .w1 .owner{background:#d0e6f8;color:#0d4f8a;}
+.w2 .week-head{background:#EEECFE;} .w2 .wlabel{color:#4f45b0;} .w2 .tdot{background:#7b72d8;} .w2 .owner{background:#d8d5f8;color:#3a3190;}
+.w3 .week-head{background:#FEF3E2;} .w3 .wlabel{color:#7f4c0a;} .w3 .tdot{background:#b87318;} .w3 .owner{background:#fde5b0;color:#5e3508;}
+.w4 .week-head{background:#E2F5EE;} .w4 .wlabel{color:#0e6a52;} .w4 .tdot{background:#1c9c73;} .w4 .owner{background:#a8e0cf;color:#074d3b;}
+
+/* BLOCKERS */
+.b-row { display: flex; align-items: flex-start; gap: 10px; padding: 10px 16px; border-bottom: 1px solid #f5f4f0; }
+.b-row:last-child { border-bottom: none; }
+.bdot { width: 7px; height: 7px; border-radius: 50%; background: #e24b4a; flex-shrink: 0; margin-top: 5px; }
+.btext { font-size: 13px; color: #1a1a1a; flex: 1; line-height: 1.5; }
+.bwhen { font-size: 11px; color: #c0392b; font-weight: 700; white-space: nowrap; margin-top: 2px; }
+
+/* POSITIVE LEAD STEPS */
+.pl-step { display: flex; gap: 14px; padding: 16px 18px; border-bottom: 1px solid #f5f4f0; }
+.pl-step:last-child { border-bottom: none; }
+.pl-num { width: 28px; height: 28px; border-radius: 50%; background: #E2F5EE; color: #0e6a52; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+.pl-t { font-size: 13px; font-weight: 700; color: #0f1117; margin-bottom: 5px; }
+.pl-d { font-size: 12px; color: #777; line-height: 1.6; }
+
+/* REVERT HISTORY */
+.revert-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; background: #fafaf8; border-bottom: 1px solid #f0efe8; }
+.revert-bar span { font-size: 12px; color: #888; }
+.revert-btn { font-size: 11px; font-weight: 600; padding: 5px 12px; border-radius: 7px; border: 1.5px solid #e0dfd8; background: #fff; color: #555; cursor: pointer; }
+.revert-btn:hover { background: #f5f4f0; color: #0f1117; }
+.revert-btn.danger { border-color: #f5c8c8; color: #a32d2d; }
+.revert-btn.danger:hover { background: #fdf0f0; }
+.history-list { }
+.hist-item { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid #f5f4f0; }
+.hist-item:last-child { border-bottom: none; }
+.hist-dot { width: 8px; height: 8px; border-radius: 50%; background: #e8e7e0; flex-shrink: 0; }
+.hist-dot.current { background: #1c9c73; }
+.hist-info { flex: 1; }
+.hist-label { font-size: 13px; font-weight: 600; color: #1a1a1a; }
+.hist-time { font-size: 11px; color: #aaa; margin-top: 1px; }
+.hist-restore { font-size: 11px; font-weight: 600; color: #1560a8; cursor: pointer; background: none; border: none; padding: 4px 10px; border-radius: 6px; }
+.hist-restore:hover { background: #f0f6fd; }
+.empty-state { padding: 32px 16px; text-align: center; color: #bbb; font-size: 13px; }
+
+/* SAVE BAR */
+.save-bar { display: none; position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #fff; border: 1px solid #e0dfd8; border-radius: 12px; padding: 10px 14px; gap: 10px; box-shadow: 0 4px 24px rgba(0,0,0,.12); z-index: 99; align-items: center; }
+.save-bar.show { display: flex; }
+.sbtn { padding: 8px 22px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; border: none; }
+.sbtn.ok { background: #0f1117; color: #fff; }
+.sbtn.cancel { background: transparent; color: #555; border: 1.5px solid #ddd; }
+.save-hint { font-size: 11px; color: #aaa; }
+
+/* EDIT MODE STYLES */
+body.editing .e { outline: none; border-radius: 3px; }
+body.editing .e:hover { background: rgba(245,200,66,.13); cursor: text; }
+body.editing .e:focus { background: #fffde7 !important; box-shadow: 0 0 0 2px #f5c842; outline: none; }
+body.editing .pill { cursor: text; }
+body.editing .pill:focus { background: #fffde7 !important; border-color: #f5c842 !important; color: #333 !important; box-shadow: 0 0 0 2px #f5c842; outline: none; }
+body.editing .del-t { display: flex; }
+body.editing .add-t-row { display: block; }
+body.editing .add-pill { display: inline-flex; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="top-bar">
+    <div>
+      <h1>NetUtils — Outreach Plan</h1>
+      <p>Kendra &nbsp;·&nbsp; UK Campaign &nbsp;·&nbsp; For Ashok's review &amp; approval</p>
+    </div>
+    <button class="edit-btn" id="editBtn" onclick="toggleEdit()">Edit plan</button>
+  </div>
+
+  <div class="tab-bar">
+    <div class="tab active" onclick="switchTab(0)">Data &amp; segments</div>
+    <div class="tab" onclick="switchTab(1)">Weekly plan</div>
+    <div class="tab" onclick="switchTab(2)">Positive lead protocol</div>
+    <div class="tab" onclick="switchTab(3)">Reverts &amp; history</div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════
+       TAB 1 — DATA & SEGMENTS
+  ══════════════════════════════════════ -->
+  <div class="tab-panel active" id="p0">
+
+    <!-- SEG 1 -->
+    <div class="card">
+      <div class="card-head" style="background:#EBF3FC;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="badge" style="background:#d0e6f8;color:#0d4f8a;">Priority 1</span>
+          <span class="card-title e" style="color:#0d4f8a;" contenteditable="false">Public Sector</span>
+        </div>
+        <span class="badge e" style="background:#fff;color:#666;border:1px solid #ddd;" contenteditable="false">Phase 1 — launch first</span>
+      </div>
+      <div class="two-col">
+        <div class="seg-col">
+          <div class="col-label">Account filters</div>
+          <div class="filter-grp">
+            <div class="filter-label">Industries</div>
+            <div class="pill-row">
+              <span class="pill ind e" contenteditable="false">Government Administration</span>
+              <span class="pill ind e" contenteditable="false">Public Safety</span>
+              <span class="pill ind e" contenteditable="false">Hospital &amp; Health Care</span>
+              <span class="pill ind e" contenteditable="false">Education Management</span>
+              <button class="add-pill" onclick="addPill(this,'ind')">+ Add</button>
+            </div>
+          </div>
+          <div class="filter-grp">
+            <div class="filter-label">Headcount</div>
+            <div class="pill-row">
+              <span class="pill hc e" contenteditable="false">200–10,000+</span>
+              <button class="add-pill" onclick="addPill(this,'hc')">+ Add</button>
+            </div>
+          </div>
+          <div class="filter-grp">
+            <div class="filter-label">Geography</div>
+            <div class="pill-row">
+              <span class="pill geo e" contenteditable="false">United Kingdom</span>
+              <button class="add-pill" onclick="addPill(this,'geo')">+ Add</button>
+            </div>
+          </div>
+          <div class="filter-grp">
+            <div class="filter-label">Keywords (OR logic)</div>
+            <div class="pill-row">
+              <span class="pill kw e" contenteditable="false">local council</span>
+              <span class="pill kw e" contenteditable="false">NHS</span>
+              <span class="pill kw e" contenteditable="false">housing association</span>
+              <span class="pill kw e" contenteditable="false">central government</span>
+              <span class="pill kw e" contenteditable="false">public sector</span>
+              <button class="add-pill" onclick="addPill(this,'kw')">+ Add</button>
+            </div>
+          </div>
+        </div>
+        <div class="seg-col">
+          <div class="col-label">Lead filters</div>
+          <div class="filter-grp">
+            <div class="filter-label">Job titles</div>
+            <div class="pill-row">
+              <span class="pill job e" contenteditable="false">IT Director</span>
+              <span class="pill job e" contenteditable="false">Head of Digital</span>
+              <span class="pill job e" contenteditable="false">CISO</span>
+              <span class="pill job e" contenteditable="false">Head of IT</span>
+              <span class="pill job e" contenteditable="false">Chief Information Security Officer</span>
+              <span class="pill job e" contenteditable="false">IT Manager</span>
+              <span class="pill job e" contenteditable="false">Head of Cyber Security</span>
+              <span class="pill job e" contenteditable="false">Network Manager</span>
+              <button class="add-pill" onclick="addPill(this,'job')">+ Add</button>
+            </div>
+          </div>
+          <div class="filter-grp">
+            <div class="filter-label">Seniority</div>
+            <div class="pill-row">
+              <span class="pill sn e" contenteditable="false">Director</span>
+              <span class="pill sn e" contenteditable="false">VP</span>
+              <span class="pill sn e" contenteditable="false">C-Level</span>
+              <span class="pill sn e" contenteditable="false">Manager</span>
+              <button class="add-pill" onclick="addPill(this,'sn')">+ Add</button>
+            </div>
+          </div>
+          <div class="filter-grp">
+            <div class="filter-label">Function</div>
+            <div class="pill-row">
+              <span class="pill fn e" contenteditable="false">Information Technology</span>
+              <button class="add-pill" onclick="addPill(this,'fn')">+ Add</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEG 2 -->
+    <div class="card">
+      <div class="card-head" style="background:#EEECFE;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="badge" style="background:#d8d5f8;color:#3a3190;">Priority 2</span>
+          <span class="card-title e" style="color:#3a3190;" contenteditable="false">ISPs &amp; Public Wi-Fi Operators</span>
+        </div>
+        <span class="badge e" style="background:#fff;color:#666;border:1px solid #ddd;" contenteditable="false">Phase 2 — nuRadius hook</span>
+      </div>
+      <div class="two-col">
+        <div class="seg-col">
+          <div class="col-label">Account filters</div>
+          <div class="filter-grp">
+            <div class="filter-label">Industries</div>
+            <div class="pill-row">
+              <span class="pill ind e" contenteditable="false">Telecommunications</span>
+              <span class="pill ind e" contenteditable="false">Internet</span>
+              <span class="pill ind e" contenteditable="false">Hospitality</span>
+              <span class="pill ind e" contenteditable="false">Sports</span>
+              <span class="pill ind e" contenteditable="false">Leisure, Travel &amp; Tourism</span>
+              <button class="add-pill" onclick="addPill(this,'ind')">+ Add</button>
+            </div>
+          </div>
+          <div class="filter-grp">
+            <div class="filter-label">Headcount</div>
+            <div class="pill-row">
+              <span class="pill hc e" contenteditable="false">50–5,000</span>
+              <button class="add-pill" onclick="addPill(this,'hc')">+ Add</button>
+            </div>
+          </div>
+          <div class="filter-grp">
+            <div class="filter-label">Geography</div>
+            <div class="pill-row">
+              <span class="pill geo e" contenteditable="false">United Kingdom</span>
+              <button class="add-pill" onclick="addPill(this,'geo')">+ Add</button>
+            </div>
+          </div>
+          <div class="filter-grp">
+            <div class="filter-label">Keywords (OR logic)</div>
+            <div class="pill-row">
+              <span class="pill kw e" contenteditable="false">ISP</span>
+              <span class="pill kw e" contenteditable="false">internet service provider</span>
+              <span class="pill kw e" contenteditable="false">public wifi</span>
+              <span class="pill kw e" contenteditable="false">wireless network</span>
+              <span class="pill kw e" contenteditable="false">RADIUS</span>
+              <span class="pill kw e" contenteditable="false">hotspot</span>
+              <button class="add-pill" onclick="addPill(this,'kw')">+ Add</button>
+            </div>
+          </div>
+        </div>
+        <div class="seg-col">
+          <div class="col-label">Lead filters</div>
+          <div class="filter-grp">
+            <div class="filter-label">Job titles</div>
+            <div class="pill-row">
+              <span class="pill job e" contenteditable="false">CTO</span>
+              <span class="pill job e" contenteditable="false">Network Engineer</span>
+              <span class="pill job e" contenteditable="false">Head of Network Operations</span>
+              <span class="pill job e" contenteditable="false">IT Operations Manager</span>
+              <span class="pill job e" contenteditable="false">Head of Infrastructure</span>
+              <span class="pill job e" contenteditable="false">Network Architect</span>
+              <span class="pill job e" contenteditable="false">Director of Technology</span>
+              <button class="add-pill" onclick="addPill(this,'job')">+ Add</button>
+            </div>
+          </div>
+          <div class="filter-grp">
+            <div class="filter-label">Seniority</div>
+            <div class="pill-row">
+              <span class="pill sn e" contenteditable="false">Director</span>
+              <span class="pill sn e" contenteditable="false">C-Level</span>
+              <span class="pill sn e" contenteditable="false">Manager</span>
+              <span class="pill sn e" contenteditable="false">Senior</span>
+              <button class="add-pill" onclick="addPill(this,'sn')">+ Add</button>
+            </div>
+          </div>
+          <div class="filter-grp">
+            <div class="filter-label">Function</div>
+            <div class="pill-row">
+              <span class="pill fn e" contenteditable="false">Information Technology</span>
+              <span class="pill fn e" contenteditable="false">Engineering</span>
+              <button class="add-pill" onclick="addPill(this,'fn')">+ Add</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEG 3 -->
+    <div class="card">
+      <div class="card-head" style="background:#FEF3E2;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="badge" style="background:#fde5b0;color:#5e3508;">Priority 3</span>
+          <span class="card-title e" style="color:#5e3508;" contenteditable="false">SMBs on Microsoft 365</span>
+        </div>
+        <span class="badge e" style="background:#fff;color:#666;border:1px solid #ddd;" contenteditable="false">Phase 3 — highest volume</span>
+      </div>
+      <div class="two-col">
+        <div class="seg-col">
+          <div class="col-label">Account filters</div>
+          <div class="filter-grp">
+            <div class="filter-label">Industries</div>
+            <div class="pill-row">
+              <span class="pill ind e" contenteditable="false">Legal Services</span>
+              <span class="pill ind e" contenteditable="false">Accounting</span>
+              <span class="pill ind e" contenteditable="false">Staffing &amp; Recruiting</span>
+              <span class="pill ind e" contenteditable="false">Management Consulting</span>
+              <span class="pill ind e" contenteditable="false">Financial Services</span>
+              <span class="pill ind e" contenteditable="false">Industrial Engineering</span>
+              <span class="pill ind e" contenteditable="false">Construction</span>
+              <button class="add-pill" onclick="addPill(this,'ind')">+ Add</button>
+            </div>
+          </div>
+          <div class="filter-grp">
+            <div class="filter-label">Headcount</div>
+            <div class="pill-row">
+              <span class="pill hc e" contenteditable="false">50–500</span>
+              <button class="add-pill" onclick="addPill(this,'hc')">+ Add</button>
+            </div>
+          </div>
+          <div class="filter-grp">
+            <div class="filter-label">Geography</div>
+            <div class="pill-row">
+              <span class="pill geo e" contenteditable="false">London</span>
+              <span class="pill geo e" contenteditable="false">Manchester</span>
+              <span class="pill geo e" contenteditable="false">Birmingham</span>
+              <span class="pill geo e" contenteditable="false">Edinburgh</span>
+              <span class="pill geo e" contenteditable="false">Leeds</span>
+              <span class="pill geo e" contenteditable="false">Bristol</span>
+              <button class="add-pill" onclick="addPill(this,'geo')">+ Add</button>
+            </div>
+          </div>
+          <div class="filter-grp">
+            <div class="filter-label">Keywords (OR logic)</div>
+            <div class="pill-row">
+              <span class="pill kw e" contenteditable="false">Microsoft 365</span>
+              <span class="pill kw e" contenteditable="false">Office 365</span>
+              <span class="pill kw e" contenteditable="false">Azure</span>
+              <span class="pill kw e" contenteditable="false">cloud migration</span>
+              <button class="add-pill" onclick="addPill(this,'kw')">+ Add</button>
+            </div>
+          </div>
+        </div>
+        <div class="seg-col">
+          <div class="col-label">Lead filters</div>
+          <div class="filter-grp">
+            <div class="filter-label">Job titles</div>
+            <div class="pill-row">
+              <span class="pill job e" contenteditable="false">IT Manager</span>
+              <span class="pill job e" contenteditable="false">IT Director</span>
+              <span class="pill job e" contenteditable="false">Managing Director</span>
+              <span class="pill job e" contenteditable="false">Finance Director</span>
+              <span class="pill job e" contenteditable="false">Operations Director</span>
+              <span class="pill job e" contenteditable="false">Head of IT</span>
+              <span class="pill job e" contenteditable="false">Chief Operating Officer</span>
+              <button class="add-pill" onclick="addPill(this,'job')">+ Add</button>
+            </div>
+          </div>
+          <div class="filter-grp">
+            <div class="filter-label">Seniority</div>
+            <div class="pill-row">
+              <span class="pill sn e" contenteditable="false">Director</span>
+              <span class="pill sn e" contenteditable="false">C-Level</span>
+              <span class="pill sn e" contenteditable="false">Manager</span>
+              <span class="pill sn e" contenteditable="false">Owner</span>
+              <button class="add-pill" onclick="addPill(this,'sn')">+ Add</button>
+            </div>
+          </div>
+          <div class="filter-grp">
+            <div class="filter-label">Function</div>
+            <div class="pill-row">
+              <span class="pill fn e" contenteditable="false">Information Technology</span>
+              <span class="pill fn e" contenteditable="false">Finance</span>
+              <span class="pill fn e" contenteditable="false">Operations</span>
+              <button class="add-pill" onclick="addPill(this,'fn')">+ Add</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXCLUSIONS -->
+    <div class="card">
+      <div class="card-head" style="background:#fdf0f0;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="badge" style="background:#f5c8c8;color:#a32d2d;">Exclude</span>
+          <span class="card-title e" style="color:#a32d2d;" contenteditable="false">Competitor &amp; size exclusions — all segments</span>
+        </div>
+      </div>
+      <div style="padding:16px 18px;display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="filter-grp">
+          <div class="filter-label">Exclude companies</div>
+          <div class="pill-row">
+            <span class="pill sn e" contenteditable="false">Computacenter</span>
+            <span class="pill sn e" contenteditable="false">Softcat</span>
+            <span class="pill sn e" contenteditable="false">BT Business</span>
+            <span class="pill sn e" contenteditable="false">EE</span>
+            <span class="pill sn e" contenteditable="false">Capita</span>
+            <span class="pill sn e" contenteditable="false">Fujitsu</span>
+            <span class="pill sn e" contenteditable="false">DXC Technology</span>
+            <button class="add-pill" onclick="addPill(this,'sn')">+ Add</button>
+          </div>
+        </div>
+        <div class="filter-grp">
+          <div class="filter-label">Exclude headcount</div>
+          <div class="pill-row">
+            <span class="pill hc e" contenteditable="false">Under 50 employees</span>
+            <button class="add-pill" onclick="addPill(this,'hc')">+ Add</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /p0 -->
+
+
+  <!-- ══════════════════════════════════════
+       TAB 2 — WEEKLY PLAN
+  ══════════════════════════════════════ -->
+  <div class="tab-panel" id="p1">
+
+    <div class="week-grid">
+
+      <div class="card week-card w1">
+        <div class="week-head">
+          <div class="wlabel e" contenteditable="false">Week 1</div>
+          <div class="wtitle e" contenteditable="false">Domain, mailbox &amp; data setup</div>
+        </div>
+        <div class="tasks" id="tw1">
+          <div class="task"><div class="tdot"></div><div class="tbody"><div class="tmain e" contenteditable="false">Buy 2–3 sending domains</div><div class="tsub e" contenteditable="false">e.g. getnetutils.co.uk — never the main domain</div></div><span class="owner">You</span><button class="del-t" onclick="this.closest('.task').remove()">×</button></div>
+          <div class="task"><div class="tdot"></div><div class="tbody"><div class="tmain e" contenteditable="false">Set up mailboxes + SPF / DKIM / DMARC</div><div class="tsub e" contenteditable="false">2–3 mailboxes per domain on Google Workspace or Outlook</div></div><span class="owner">You</span><button class="del-t" onclick="this.closest('.task').remove()">×</button></div>
+          <div class="task"><div class="tdot"></div><div class="tbody"><div class="tmain e" contenteditable="false">Start 2-week mailbox warmup</div><div class="tsub e" contenteditable="false">Instantly or Lemlist — no live sends until warmup complete</div></div><span class="owner">Auto</span><button class="del-t" onclick="this.closest('.task').remove()">×</button></div>
+          <div class="task"><div class="tdot"></div><div class="tbody"><div class="tmain e" contenteditable="false">Pull Segment 1 data from Sales Navigator</div><div class="tsub e" contenteditable="false">Public Sector filters — see Data &amp; Segments tab</div></div><span class="owner">You</span><button class="del-t" onclick="this.closest('.task').remove()">×</button></div>
+        </div>
+        <div class="add-t-row"><button onclick="addTask('tw1')">+ Add task</button></div>
+      </div>
+
+      <div class="card week-card w2">
+        <div class="week-head">
+          <div class="wlabel e" contenteditable="false">Week 2 — parallel with warmup</div>
+          <div class="wtitle e" contenteditable="false">Data sorting + Sanjay messaging</div>
+        </div>
+        <div class="tasks" id="tw2">
+          <div class="task"><div class="tdot"></div><div class="tbody"><div class="tmain e" contenteditable="false">Clean and sort exported lists</div><div class="tsub e" contenteditable="false">Verify emails via Apollo, remove duplicates, tag by segment</div></div><span class="owner">You</span><button class="del-t" onclick="this.closest('.task').remove()">×</button></div>
+          <div class="task"><div class="tdot"></div><div class="tbody"><div class="tmain e" contenteditable="false">Brief Sanjay — add NetUtils to message generator</div><div class="tsub e" contenteditable="false">Segment briefs, tone guide, USPs for nuRadius, MSSP, M365</div></div><span class="owner">You + Sanjay</span><button class="del-t" onclick="this.closest('.task').remove()">×</button></div>
+          <div class="task"><div class="tdot"></div><div class="tbody"><div class="tmain e" contenteditable="false">Sanjay generates 5-touch sequences per segment</div><div class="tsub e" contenteditable="false">Hook → value → CTA → LinkedIn note → breakup email</div></div><span class="owner">Sanjay</span><button class="del-t" onclick="this.closest('.task').remove()">×</button></div>
+          <div class="task"><div class="tdot"></div><div class="tbody"><div class="tmain e" contenteditable="false">Internal review → send samples to Ashok for approval</div><div class="tsub e" contenteditable="false">2–3 samples per segment — lock all copy before Week 3</div></div><span class="owner">You → Ashok</span><button class="del-t" onclick="this.closest('.task').remove()">×</button></div>
+        </div>
+        <div class="add-t-row"><button onclick="addTask('tw2')">+ Add task</button></div>
+      </div>
+
+      <div class="card week-card w3">
+        <div class="week-head">
+          <div class="wlabel e" contenteditable="false">Week 3 — campaigns go live</div>
+          <div class="wtitle e" contenteditable="false">Smartlead launch — Public Sector</div>
+        </div>
+        <div class="tasks" id="tw3">
+          <div class="task"><div class="tdot"></div><div class="tbody"><div class="tmain e" contenteditable="false">Build campaign in Smartlead, upload cleaned list</div><div class="tsub e" contenteditable="false">Send window Tue–Thu 8–11am, start 30–50 emails/day</div></div><span class="owner">You</span><button class="del-t" onclick="this.closest('.task').remove()">×</button></div>
+          <div class="task"><div class="tdot"></div><div class="tbody"><div class="tmain e" contenteditable="false">Set up subsequences in Smartlead</div><div class="tsub e" contenteditable="false">Opened no reply → follow-up · Clicked → demo CTA · 5 touches → LinkedIn only</div></div><span class="owner">You</span><button class="del-t" onclick="this.closest('.task').remove()">×</button></div>
+          <div class="task"><div class="tdot"></div><div class="tbody"><div class="tmain e" contenteditable="false">LinkedIn subsequence live — Ashok's profile</div><div class="tsub e" contenteditable="false">Opens + clicks trigger personalised connection request from Ashok</div></div><span class="owner">You + Ashok</span><button class="del-t" onclick="this.closest('.task').remove()">×</button></div>
+          <div class="task"><div class="tdot"></div><div class="tbody"><div class="tmain e" contenteditable="false">Monitor replies — follow positive lead protocol</div><div class="tsub e" contenteditable="false">See Positive Lead Protocol tab for full handoff steps</div></div><span class="owner">You → Ashok</span><button class="del-t" onclick="this.closest('.task').remove()">×</button></div>
+        </div>
+        <div class="add-t-row"><button onclick="addTask('tw3')">+ Add task</button></div>
+      </div>
+
+      <div class="card week-card w4">
+        <div class="week-head">
+          <div class="wlabel e" contenteditable="false">Week 4+ — ongoing</div>
+          <div class="wtitle e" contenteditable="false">Optimise Seg 1 + prep Seg 2 &amp; 3</div>
+        </div>
+        <div class="tasks" id="tw4">
+          <div class="task"><div class="tdot"></div><div class="tbody"><div class="tmain e" contenteditable="false">Review Segment 1 performance</div><div class="tsub e" contenteditable="false">Target: 40%+ open rate · 5–8% reply rate · 2–3% meeting booked</div></div><span class="owner">You</span><button class="del-t" onclick="this.closest('.task').remove()">×</button></div>
+          <div class="task"><div class="tdot"></div><div class="tbody"><div class="tmain e" contenteditable="false">A/B test subject lines if open rate below 35%</div><div class="tsub e" contenteditable="false">Run 3 days per variant before deciding</div></div><span class="owner">You</span><button class="del-t" onclick="this.closest('.task').remove()">×</button></div>
+          <div class="task"><div class="tdot"></div><div class="tbody"><div class="tmain e" contenteditable="false">Pull and clean Segment 2 data (ISP / Wi-Fi)</div><div class="tsub e" contenteditable="false">Use Segment 2 filters in Data tab — nuRadius messaging</div></div><span class="owner">You</span><button class="del-t" onclick="this.closest('.task').remove()">×</button></div>
+          <div class="task"><div class="tdot"></div><div class="tbody"><div class="tmain e" contenteditable="false">Monthly report to Ashok</div><div class="tsub e" contenteditable="false">Sent · opens · replies · meetings booked · pipeline value · next month plan</div></div><span class="owner">You → Ashok</span><button class="del-t" onclick="this.closest('.task').remove()">×</button></div>
+        </div>
+        <div class="add-t-row"><button onclick="addTask('tw4')">+ Add task</button></div>
+      </div>
+
+    </div>
+
+    <!-- BLOCKERS -->
+    <div class="card">
+      <div class="card-head" style="background:#fafaf8;">
+        <span class="card-title" style="font-size:13px;">Needed from Ashok before we start</span>
+      </div>
+      <div id="blockers">
+        <div class="b-row"><div class="bdot"></div><div class="btext e" contenteditable="false">Approval on all 3 segment filters in Data tab — confirm before data pull</div><span class="bwhen e" contenteditable="false">Week 1</span></div>
+        <div class="b-row"><div class="bdot"></div><div class="btext e" contenteditable="false">Message sample approval — sign off on 2–3 samples per segment from Sanjay</div><span class="bwhen e" contenteditable="false">End of Week 2</span></div>
+        <div class="b-row"><div class="bdot"></div><div class="btext e" contenteditable="false">LinkedIn profile access — needed for opens + clicks subsequence trigger</div><span class="bwhen e" contenteditable="false">Before Week 3</span></div>
+        <div class="b-row"><div class="bdot"></div><div class="btext e" contenteditable="false">Confirm who handles positive replies — Ashok directly or delegate?</div><span class="bwhen e" contenteditable="false">Week 1</span></div>
+      </div>
+    </div>
+
+  </div><!-- /p1 -->
+
+
+  <!-- ══════════════════════════════════════
+       TAB 3 — POSITIVE LEAD PROTOCOL
+  ══════════════════════════════════════ -->
+  <div class="tab-panel" id="p2">
+
+    <div class="card">
+      <div class="card-head" style="background:#E2F5EE;border-bottom:1px solid #c5e8d8;">
+        <span class="card-title e" style="color:#0e6a52;" contenteditable="false">Handoff process — Smartlead reply to booked meeting</span>
+      </div>
+      <div id="pl-steps">
+        <div class="pl-step">
+          <div class="pl-num">1</div>
+          <div style="flex:1;">
+            <div class="pl-t e" contenteditable="false">Smartlead flags the reply</div>
+            <div class="pl-d e" contenteditable="false">Any reply that isn't an unsubscribe or out-of-office gets reviewed. Mark as "Interested" in Smartlead and pause that lead's sequence immediately — no more automated emails go out.</div>
+          </div>
+        </div>
+        <div class="pl-step">
+          <div class="pl-num">2</div>
+          <div style="flex:1;">
+            <div class="pl-t e" contenteditable="false">WhatsApp Ashok within the hour</div>
+            <div class="pl-d e" contenteditable="false">Send: lead's name, company, job title, segment, and the exact reply they sent. Include a one-line suggested response so Ashok can reply without having to think about it.</div>
+          </div>
+        </div>
+        <div class="pl-step">
+          <div class="pl-num">3</div>
+          <div style="flex:1;">
+            <div class="pl-t e" contenteditable="false">Ashok replies from ashok@netutils.co.uk</div>
+            <div class="pl-d e" contenteditable="false">Not from the sending domain — his real address. Suggest a 20-min discovery call and include a Calendly link. Keep it to 3 lines max.</div>
+          </div>
+        </div>
+        <div class="pl-step">
+          <div class="pl-num">4</div>
+          <div style="flex:1;">
+            <div class="pl-t e" contenteditable="false">Log the lead in HubSpot</div>
+            <div class="pl-d e" contenteditable="false">Move to "Meeting Booked" or "Qualified" stage. Note: segment, which email touch triggered the reply, and the meeting date.</div>
+          </div>
+        </div>
+        <div class="pl-step">
+          <div class="pl-num">5</div>
+          <div style="flex:1;">
+            <div class="pl-t e" contenteditable="false">Report to Ashok in the weekly update</div>
+            <div class="pl-d e" contenteditable="false">All positive leads shown with status — replied, meeting booked, no-show. Ashok sees the full picture in one place each week.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add step button -->
+    <div id="add-step-wrap" style="display:none;margin-top:8px;">
+      <button onclick="addStep()" style="font-size:12px;color:#aaa;background:#fff;border:1px dashed #ccc;border-radius:8px;padding:8px 18px;cursor:pointer;width:100%;font-weight:500;">+ Add step</button>
+    </div>
+
+  </div><!-- /p2 -->
+
+
+  <!-- ══════════════════════════════════════
+       TAB 4 — REVERTS & HISTORY
+  ══════════════════════════════════════ -->
+  <div class="tab-panel" id="p3">
+
+    <div class="card">
+      <div class="revert-bar">
+        <span id="hist-count">No saved versions yet</span>
+        <button class="revert-btn danger" onclick="clearHistory()">Clear all history</button>
+      </div>
+      <div id="history-list">
+        <div class="empty-state" id="hist-empty">Save your first version by clicking "Edit plan" → make changes → "Save changes".<br>Each save creates a restore point here.</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <div class="card-head" style="background:#fafaf8;">
+        <span class="card-title" style="font-size:13px;">How reverts work</span>
+      </div>
+      <div style="padding:16px 18px;display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <div>
+          <div class="filter-label" style="margin-bottom:6px;">When you save a version</div>
+          <div style="font-size:12px;color:#777;line-height:1.6;">Every time you click "Save changes" after editing, a snapshot of all 3 tabs is stored here with a timestamp. Up to 10 versions are kept.</div>
+        </div>
+        <div>
+          <div class="filter-label" style="margin-bottom:6px;">How to restore</div>
+          <div style="font-size:12px;color:#777;line-height:1.6;">Click "Restore" next to any version to roll back all 3 tabs to that exact state. The current version is saved automatically before restoring.</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /p3 -->
+
+</div><!-- /page -->
+
+<div class="save-bar" id="saveBar">
+  <span class="save-hint">Click any text or pill to edit it</span>
+  <button class="sbtn cancel" onclick="cancelEdit()">Cancel</button>
+  <button class="sbtn ok" onclick="saveEdit()">Save changes</button>
+</div>
+
+<script>
+var editing = false;
+var preSnap = ['','',''];
+var history = [];
+var MAX_HIST = 10;
+
+function switchTab(i) {
+  document.querySelectorAll('.tab').forEach(function(t,idx){ t.classList.toggle('active',idx===i); });
+  document.querySelectorAll('.tab-panel').forEach(function(p,idx){ p.classList.toggle('active',idx===i); });
+}
+
+function getSnaps() {
+  return [
+    document.getElementById('p0').innerHTML,
+    document.getElementById('p1').innerHTML,
+    document.getElementById('p2').innerHTML
+  ];
+}
+
+function applySnaps(snaps) {
+  document.getElementById('p0').innerHTML = snaps[0];
+  document.getElementById('p1').innerHTML = snaps[1];
+  document.getElementById('p2').innerHTML = snaps[2];
+}
+
+function toggleEdit() {
+  editing = !editing;
+  var btn = document.getElementById('editBtn');
+  var bar = document.getElementById('saveBar');
+  if (editing) {
+    preSnap = getSnaps();
+    document.querySelectorAll('.e').forEach(function(el){ el.setAttribute('contenteditable','true'); });
+    document.querySelectorAll('.pill').forEach(function(el){ el.setAttribute('contenteditable','true'); });
+    document.body.classList.add('editing');
+    document.getElementById('add-step-wrap').style.display = 'block';
+    btn.textContent = 'Editing...';
+    btn.classList.add('active');
+    bar.classList.add('show');
+  } else {
+    stopEdit();
+  }
+}
+
+function stopEdit() {
+  document.querySelectorAll('[contenteditable]').forEach(function(el){ el.setAttribute('contenteditable','false'); });
+  document.body.classList.remove('editing');
+  document.getElementById('add-step-wrap').style.display = 'none';
+  var btn = document.getElementById('editBtn');
+  btn.textContent = 'Edit plan';
+  btn.classList.remove('active');
+  document.getElementById('saveBar').classList.remove('show');
+  editing = false;
+}
+
+function saveEdit() {
+  var now = new Date();
+  var label = 'Version ' + (history.length + 1) + ' — ' + now.toLocaleDateString('en-GB', {day:'numeric',month:'short',year:'numeric'}) + ' ' + now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  history.unshift({ label: label, snaps: getSnaps(), time: now.toISOString() });
+  if (history.length > MAX_HIST) history.pop();
+  renderHistory();
+  stopEdit();
+}
+
+function cancelEdit() {
+  applySnaps(preSnap);
+  stopEdit();
+}
+
+function renderHistory() {
+  var list = document.getElementById('history-list');
+  var empty = document.getElementById('hist-empty');
+  var count = document.getElementById('hist-count');
+  if (!history.length) {
+    list.innerHTML = '<div class="empty-state" id="hist-empty">No saved versions yet.</div>';
+    count.textContent = 'No saved versions yet';
+    return;
+  }
+  count.textContent = history.length + ' saved version' + (history.length>1?'s':'');
+  var html = '';
+  history.forEach(function(v,i){
+    html += '<div class="hist-item">'
+      + '<div class="hist-dot'+(i===0?' current':'')+'"></div>'
+      + '<div class="hist-info"><div class="hist-label">'+v.label+'</div>'
+      + '<div class="hist-time">'+(i===0?'Current version':'')+'</div></div>'
+      + (i>0?'<button class="hist-restore" onclick="restoreVersion('+i+')">Restore</button>':'<span style="font-size:11px;color:#1c9c73;font-weight:600;">Current</span>')
+      + '</div>';
+  });
+  list.innerHTML = html;
+}
+
+function restoreVersion(i) {
+  if (!confirm('Restore to "' + history[i].label + '"? Your current version will be saved first.')) return;
+  var now = new Date();
+  var label = 'Auto-save before restore — ' + now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  history.unshift({ label: label, snaps: getSnaps(), time: now.toISOString() });
+  applySnaps(history[i+1].snaps);
+  if (history.length > MAX_HIST) history.pop();
+  renderHistory();
+}
+
+function clearHistory() {
+  if (!confirm('Clear all version history? This cannot be undone.')) return;
+  history = [];
+  renderHistory();
+}
+
+function addPill(btn, cls) {
+  var row = btn.parentElement;
+  var p = document.createElement('span');
+  p.className = 'pill ' + cls + ' e';
+  p.setAttribute('contenteditable','true');
+  p.textContent = 'New item';
+  row.insertBefore(p, btn);
+  p.focus();
+  var r = document.createRange(); r.selectNodeContents(p);
+  window.getSelection().removeAllRanges(); window.getSelection().addRange(r);
+  p.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); p.blur(); } });
+  p.addEventListener('dblclick', function(){ if(editing && confirm('Remove this item?')) p.remove(); });
+}
+
+function addTask(cid) {
+  var c = document.getElementById(cid);
+  var t = document.createElement('div');
+  t.className = 'task';
+  t.innerHTML = '<div class="tdot"></div><div class="tbody"><div class="tmain e" contenteditable="true">New task</div><div class="tsub e" contenteditable="true">Add detail here</div></div><span class="owner">You</span><button class="del-t" style="display:flex" onclick="this.closest(\'.task\').remove()">×</button>';
+  c.appendChild(t);
+  t.querySelector('.tmain').focus();
+  var r = document.createRange(); r.selectNodeContents(t.querySelector('.tmain'));
+  window.getSelection().removeAllRanges(); window.getSelection().addRange(r);
+}
+
+function addStep() {
+  var steps = document.getElementById('pl-steps');
+  var num = steps.querySelectorAll('.pl-step').length + 1;
+  var s = document.createElement('div');
+  s.className = 'pl-step';
+  s.innerHTML = '<div class="pl-num">'+num+'</div><div style="flex:1;"><div class="pl-t e" contenteditable="true">New step title</div><div class="pl-d e" contenteditable="true">Describe what happens in this step.</div></div>';
+  steps.appendChild(s);
+  s.querySelector('.pl-t').focus();
+  var r = document.createRange(); r.selectNodeContents(s.querySelector('.pl-t'));
+  window.getSelection().removeAllRanges(); window.getSelection().addRange(r);
+}
+</script>
+</body>
+</html>
